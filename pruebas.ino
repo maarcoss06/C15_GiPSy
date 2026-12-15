@@ -1,12 +1,16 @@
 #include "FastLED.h"
-#include <WiFi.h>
 
 #define PIN_RBGLED 4
 #define NUM_LEDS 1
 CRGB leds[NUM_LEDS];
+int r = 0, g = 0, b = 0;
 
 #define TRIG_PIN 13  
 #define ECHO_PIN 12
+
+#define PIN_ITR20001_LEFT A2
+#define PIN_ITR20001_MIDDLE A1
+#define PIN_ITR20001_RIGHT A0
 
 #define PIN_Motor_STBY 3
 #define PIN_Motor_AIN_1 7
@@ -14,18 +18,44 @@ CRGB leds[NUM_LEDS];
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
 
-#define EAP_ANONYMOUS_IDENTITY "20220719anonymous@urjc.es" // leave as it is
-#define EAP_IDENTITY "m.morenor.2024@alumnos.urjc.es"    // Use your URJC email
-#define EAP_PASSWORD "PASSWORD"            // User your URJC password
-#define EAP_USERNAME "USER@urjc.es" 
+#define KP 0.245
+#define KD 0.32
 
 const float V_SOUND_AIR = 0.0343f;
 
-const int UMBRAL_NEGRO = 500;
+const int BLACK_THERSHOLD = 500;
 const int VELOCIDAD = 120;
 float distance = 0.0f; 
 long duration  = 0; 
-const char* ssid = "eduroam";
+
+int right_val, middle_val, left_val;
+int  error, derivativo, error_anterior, velocidad, anterior;
+
+void readSensor() {
+  right_val = analogRead(PIN_ITR20001_RIGHT);
+  middle_val = analogRead(PIN_ITR20001_MIDDLE);
+  left_val = analogRead(PIN_ITR20001_LEFT);
+}
+
+
+uint32_t Color(uint8_t r, uint8_t g, uint8_t b)
+{
+  return (((uint32_t)r << 16) | ((uint32_t)g << 8) | b);
+}
+
+void colorGreen() {
+  r = 0;
+  g = 255;
+  b = 0;
+  FastLED.showColor(Color(r, g, b));
+}
+
+void colorRed() {
+  r = 255;
+  g = 0;
+  b = 0;
+  FastLED.showColor(Color(r, g, b));
+}
 
 void setup() {
   
@@ -38,60 +68,7 @@ void setup() {
   FastLED.addLeds<NEOPIXEL, PIN_RBGLED>(leds, NUM_LEDS);
   FastLED.setBrightness(20);
 
-  delay(10);
-  Serial.print(F("Connecting to network: "));
-  Serial.println(ssid);
-  WiFi.disconnect(true); 
-
-  WiFi.begin(ssid, WPA2_AUTH_PEAP, EAP_IDENTITY, EAP_USERNAME, EAP_PASSWORD); 
-
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(F("."));
-  }
-  Serial.println("");
-  Serial.println(F("WiFi is connected!"));
-  Serial.println(F("IP address set: "));
-  Serial.println(WiFi.localIP()); //print LAN IP
 }
-
-
-uint32_t Color(uint8_t r, uint8_t g, uint8_t b)
-{
-  return (((uint32_t)r << 16) | ((uint32_t)g << 8) | b);
-}
-
-void myColor()
-{
-  int r=255,g=0,b=0;
-    for(int i=0;i<255;i++)
-    {
-      FastLED.showColor(Color(r, g, b));
-      r-=1;
-      g+=1;
-      delay(10);
-    }
-    r=0,g=0,b=255;
-    
-    for(int i=0;i<255;i++)
-    {
-      FastLED.showColor(Color(r, g, b));
-      r+=1;
-      b-=1;
-      delay(10);
-    }
-    r=0,g=255,b=0;
-
-    for(int i=0;i<255;i++)
-    {
-      FastLED.showColor(Color(r, g, b));
-      g-=1;
-      b+=1;
-      delay(10);
-    }
-    r=0,g=0,b=0;
-}
-
 
 void loop() {
   // put your main code here, to run repeatedly:
@@ -100,8 +77,14 @@ void loop() {
 
   duration = pulseIn(ECHO_PIN, HIGH);
   distance = (duration * V_SOUND_AIR) / 2.0f;
+  readSensor();
+  Serial.println(right_val);
+  Serial.println(middle_val);
+  Serial.println(left_val);
 
-  myColor();
-  
-  yield();
+  error = abs(left_val - right_val);
+  derivativo = error - error_anterior;
+  velocidad = KP * error + KD * derivativo;
+  error_anterior = error;
+
 }
