@@ -3,25 +3,6 @@
 #ifndef CONTROL_H
 #define CONTROL_H
 
-uint32_t Color(uint8_t r, uint8_t g, uint8_t b)
-{
-  return (((uint32_t)r << 16) | ((uint32_t)g << 8) | b);
-}
-
-void colorGreen() {
-  r = 0;
-  g = 255;
-  b = 0;
-  FastLED.showColor(Color(r, g, b));
-}
-
-void colorRed() {
-  r = 255;
-  g = 0;
-  b = 0;
-  FastLED.showColor(Color(r, g, b));
-}
-
 void readSensor(){
   right_val = analogRead(PIN_ITR20001_RIGHT);
   middle_val = analogRead(PIN_ITR20001_MIDDLE);
@@ -57,6 +38,10 @@ void adjustMotors(int left, int right) {
   analogWrite(PIN_Motor_PWMB,right);
 }
 
+/*void searchLine() {
+
+}*/
+
 static void controlTask(void* pvParameters) {
   TickType_t xLastWakeTime = xTaskGetTickCount();
 
@@ -64,9 +49,13 @@ static void controlTask(void* pvParameters) {
     readSensor();
 
     if(left_val >= BLACK_THRESHOLD || middle_val >= BLACK_THRESHOLD || right_val >= BLACK_THRESHOLD) {
+      if(!first_see_line) {
+        Serial.println("EMPIEZA");
+        first_see_line = true;
+        start_time = millis();
+        }
       colorGreen();
-      if(lost_line){Serial.print("RECUPERO LINEA"); lost_line = false;}
-      see_line = true;
+      if(lost_line){Serial.println("RECUPERO LINEA"); lost_line = false;}
       error = 1000 * (left_val - right_val) / ir_val_sum;
       derivative = error - last_error;
       correction = KP * error + KD * derivative;
@@ -75,9 +64,8 @@ static void controlTask(void* pvParameters) {
     }
     else {
       colorRed();
-      Serial.print("PIERDO LINEA");
+      if(!lost_line) {Serial.println("PIERDO LINEA");}
       lost_line = true;
-      see_line = false;
     }
     xTaskDelayUntil(&xLastWakeTime, 1);
   }

@@ -8,8 +8,6 @@ static void ultraSonicTask(void* pvParameters) {
     TickType_t xLastWakeTime = xTaskGetTickCount();
 
     while(1) {
-      xLastWakeTime = xTaskGetTickCount();
-
       digitalWrite(TRIG_PIN, LOW);
       delayMicroseconds(2);
       digitalWrite(TRIG_PIN, HIGH);
@@ -21,10 +19,8 @@ static void ultraSonicTask(void* pvParameters) {
       if (duration > 0) {
         us_distance = (duration * V_SOUND_AIR) / 2;
         if(us_distance < 8) {
-            analogWrite(PIN_Motor_PWMA, 0);
-            analogWrite(PIN_Motor_PWMB, 0);
             has_stopped = true;
-            Serial.print("ACABO");
+            Serial.println("ACABO");
         }
       } else {
         us_distance = 999;

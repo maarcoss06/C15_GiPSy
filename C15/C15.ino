@@ -1,26 +1,41 @@
-#include "FastLED.h"
-#include <Arduino_FreeRTOS.h>
 #include "UltraSoundSensor.h"
 #include "Control.h"
+#include "Ping.h"
+#include "Idle.h"
 #include "Config.h"
 
 void setup() {
 
   Serial.begin(9600);
 
+//TAREA IDLE
+  xTaskCreate(idleTask,
+              "idleTask",
+              100,
+              NULL,
+              0,
+              &handle_idle);
+//TAREA PING
+  xTaskCreate(pingTask,
+              "pingTask",
+              100,
+              NULL,
+              1,
+              &handle_ping);
+
 //TAREA ULTRASONIDO
   xTaskCreate(ultraSonicTask,
               "ultraSonicTask",
               100,
               NULL,
-              1,
+              2,
               &handle_us);
 //TAREA CONTROL
   xTaskCreate(controlTask,
               "controlTask",
-              100,
+              192,
               NULL,
-              2,
+              3,
               &handle_control);
   
   //Ultrasonido
@@ -57,5 +72,8 @@ void loop() {
   if(has_stopped) {
     vTaskSuspend(handle_control);
     vTaskSuspend(handle_us);
+    vTaskSuspend(handle_ping);
+    analogWrite(PIN_Motor_PWMA, 0);
+    analogWrite(PIN_Motor_PWMB, 0);
   }
 }

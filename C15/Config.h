@@ -2,6 +2,8 @@
 #define CONFIG_H
 
 #include <Arduino.h>
+#include "FastLED.h"
+#include <Arduino_FreeRTOS.h>
 
 #define PIN_RBG 4
 #define NUM_LEDS 1
@@ -28,17 +30,47 @@ const float V_SOUND_AIR = 0.0343f;
 const int BLACK_THRESHOLD = 500;
 const int MAX_SPEED = 120;
 
-long us_distance;
+volatile long start_time;
+
+volatile long us_distance;
 
 int ir_val_sum;
 
-int right_val, middle_val, left_val;
+long right_val, middle_val, left_val;
 int  error, derivative, last_error = 0, correction;
 
-bool see_line = false;
-bool has_stopped = false;
-bool lost_line = false;
+volatile bool has_stopped = false;
+volatile bool lost_line = false;
+bool first_see_line = false;
 
 TaskHandle_t handle_control = NULL;
 TaskHandle_t handle_us = NULL;
+TaskHandle_t handle_ping = NULL;
+TaskHandle_t handle_idle = NULL;
+
+uint32_t Color(uint8_t r, uint8_t g, uint8_t b)
+{
+  return (((uint32_t)r << 16) | ((uint32_t)g << 8) | b);
+}
+
+void colorGreen() {
+  r = 0;
+  g = 255;
+  b = 0;
+  FastLED.showColor(Color(r, g, b));
+}
+
+void colorRed() {
+  r = 255;
+  g = 0;
+  b = 0;
+  FastLED.showColor(Color(r, g, b));
+}
+
+void colorBlue() {
+  r = 0;
+  g = 0;
+  b = 255;
+}
+
 #endif
