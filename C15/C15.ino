@@ -3,9 +3,29 @@
 #include "Control.h"
 #include "Ping.h"
 
+void waitForESP() {
+  String buf = "";
+  unsigned long last = 0;
+  while (true) {
+    if (millis() - last >= 500) {
+      last = millis();
+      Serial.println("READY");
+    }
+    while (Serial.available()) {
+      char c = Serial.read();
+      if (c == '\n') {
+        if (buf == "CONNECTED") return;
+        buf = "";
+      }
+      else if (c != '\r') buf += c;
+    }
+  }
+}
+
 void setup() {
 
   Serial.begin(9600);
+  waitForESP();
 
 //TAREA PING
   xTaskCreate(pingTask,

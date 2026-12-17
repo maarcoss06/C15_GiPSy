@@ -54,9 +54,9 @@ static void controlTask(void* pvParameters) {
 
     if(left_val >= BLACK_THRESHOLD || middle_val >= BLACK_THRESHOLD || right_val >= BLACK_THRESHOLD) {
       if(!first_see_line) {
+        start_time = millis();
         Serial.println("START_LAP");
         first_see_line = true;
-        start_time = millis();
         }
       colorGreen();
       if(lost_line){

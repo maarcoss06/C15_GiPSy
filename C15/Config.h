@@ -43,6 +43,8 @@ volatile long start_time;
 
 volatile long us_distance;
 
+float obstacle_dist = 0;
+
 int ir_val_sum;
 
 long right_val, middle_val, left_val;
