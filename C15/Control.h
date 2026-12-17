@@ -38,9 +38,13 @@ void adjustMotors(int left, int right) {
   analogWrite(PIN_Motor_PWMB,right);
 }
 
-/*void searchLine() {
-
-}*/
+void searchLine() {
+  if(last_error >= 0) {
+    adjustMotors(SEARCH_SPEED, -SEARCH_SPEED);
+  } else {
+    adjustMotors(-SEARCH_SPEED, SEARCH_SPEED);
+  }
+}
 
 static void controlTask(void* pvParameters) {
   TickType_t xLastWakeTime = xTaskGetTickCount();
@@ -55,17 +59,24 @@ static void controlTask(void* pvParameters) {
         start_time = millis();
         }
       colorGreen();
-      if(lost_line){Serial.println("RECUPERO LINEA"); lost_line = false;}
+      if(lost_line){
+        Serial.println("RECUPERO LINEA");
+        lost_line = false;
+        last_error = 0;
+        }
       error = 1000 * (left_val - right_val) / ir_val_sum;
       derivative = error - last_error;
       correction = KP * error + KD * derivative;
       last_error = error;
-      adjustMotors(MAX_SPEED + correction, MAX_SPEED - correction);
+      adjustMotors(BASE_SPEED + correction, BASE_SPEED - correction);
     }
     else {
       colorRed();
-      if(!lost_line) {Serial.println("PIERDO LINEA");}
-      lost_line = true;
+      if(!lost_line) {
+        Serial.print("PIERDO LINEA");
+        lost_line = true;
+      }
+      searchLine();
     }
     xTaskDelayUntil(&xLastWakeTime, 1);
   }

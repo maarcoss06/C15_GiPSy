@@ -20,6 +20,7 @@ static void ultraSonicTask(void* pvParameters) {
         us_distance = (duration * V_SOUND_AIR) / 2;
         if(us_distance < 8) {
             has_stopped = true;
+            colorRed();
             Serial.println("ACABO");
         }
       } else {

@@ -1,20 +1,12 @@
+#include "Config.h"
 #include "UltraSoundSensor.h"
 #include "Control.h"
 #include "Ping.h"
-#include "Idle.h"
-#include "Config.h"
 
 void setup() {
 
   Serial.begin(9600);
 
-//TAREA IDLE
-  xTaskCreate(idleTask,
-              "idleTask",
-              100,
-              NULL,
-              0,
-              &handle_idle);
 //TAREA PING
   xTaskCreate(pingTask,
               "pingTask",
@@ -26,10 +18,11 @@ void setup() {
 //TAREA ULTRASONIDO
   xTaskCreate(ultraSonicTask,
               "ultraSonicTask",
-              100,
+              192,
               NULL,
               2,
               &handle_us);
+              
 //TAREA CONTROL
   xTaskCreate(controlTask,
               "controlTask",
@@ -65,6 +58,7 @@ void setup() {
   FastLED.addLeds<NEOPIXEL, PIN_RBG>(leds, 1);
   FastLED.setBrightness(20);
 
+  colorBlue();
 }
 
 void loop() {

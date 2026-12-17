@@ -22,13 +22,22 @@ int r = 0, g = 0, b = 0;
 #define PIN_Motor_PWMA 5
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
-#define KP 0.245
-#define KD 0.32
+#define KP 0.1
+#define KD 0.15
 
 const float V_SOUND_AIR = 0.0343f;
 
-const int BLACK_THRESHOLD = 500;
-const int MAX_SPEED = 120;
+const int BLACK_THRESHOLD = 700;
+const int MAX_SPEED = 240;
+const int BASE_SPEED = 140;
+const int SEARCH_SPEED = 80;
+const int SEARCH_LEN_START = 5;
+const int SEARCH_LEN_STEP = 4;
+const int SEARCH_LEN_MAX = 40;
+
+int search_dir = 1;
+int search_count = 0;
+int search_len = SEARCH_LEN_START;
 
 volatile long start_time;
 
@@ -71,6 +80,7 @@ void colorBlue() {
   r = 0;
   g = 0;
   b = 255;
+  FastLED.showColor(Color(r, g, b));
 }
 
 #endif
