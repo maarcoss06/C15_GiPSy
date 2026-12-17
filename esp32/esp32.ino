@@ -1,0 +1,124 @@
+#include  <WiFi.h>
+#include "Adafruit_MQTT.h"
+#include "Adafruit_MQTT_Client.h"
+
+#define EAP_ANONYMOUS_IDENTITY "20220719anonymous@urjc.es" // leave as it is
+#define EAP_IDENTITY "USER@urjc.es"    // Use your URJC email
+#define EAP_PASSWORD "PASSWORD"            // User your URJC password
+#define EAP_USERNAME "USER@URJC.es"    // Use your URJC email
+
+#define RXD2 33
+#define TXD2 4
+
+#define MQTT_SERVER "193.147.79.117"
+#define MQTT_USERNAME ""
+#define MQTT_KEY ""
+
+uint16_t MQTT_PORT = 21883;
+WiFiClient client;
+Adafruit_MQTT_Client mqtt(&client, MQTT_SERVER, MQTT_PORT, MQTT_USERNAME, MQTT_KEY);
+
+//SSID NAME
+const char* ssid = "eduroam"; // eduroam SSID
+
+const char *team_name = "C15-GiPSy";
+const char *team_id = "10";
+const char *topic  = "/SETR/2026/10/";
+
+char message[236];
+
+unsigned long final_time;
+int distance = 0, final_time_ping = 0;
+String dist = "";
+String lap_time = "";
+String time_ping = "";
+
+void connectWifi() {
+  WiFi.begin(ssid, WPA2_AUTH_PEAP, EAP_ANONYMOUS_IDENTITY, EAP_IDENTITY, EAP_USERNAME, EAP_PASSWORD); 
+  Serial.print("Connecting Wifi...");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(F("."));
+  }
+  Serial.println(F("IP address set: "));
+  Serial.println(WiFi.localIP());
+}
+
+void connectToMQTT()
+{
+  Serial.println("Connecting to MQTT...");
+
+  int8_t ret;
+  while ((ret = mqtt.connect()) != 0)
+  {
+    Serial.println(mqtt.connectErrorString(ret));
+    Serial.println("Retrying MQTT connection in 5 seconds...");
+    mqtt.disconnect();
+    delay(500);
+  }
+  Serial2.print("CONNECTED");
+  Serial.println("MQTT Connected!");
+}
+
+void publishData(const char *data)
+{
+  (mqtt.publish(topic, data));
+}
+void setup() {
+  Serial.begin(9600);
+  Serial2.begin(9600, SERIAL_8N1, RXD2, TXD2);
+  connectWifi();
+}
+
+String receive_buff;
+
+void loop() {
+  if (Serial2.available()) {
+    char c = Serial2.read();
+    receive_buff += c;
+    if (!mqtt.connected()) {
+      connectToMQTT();
+    }
+    if (c == '\n')  {
+      if (receive_buff == "START_LAP") {
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"START_LAP\"\n}", team_name, team_id);
+        publishData(message);
+      }
+      else if (receive_buff == "LINE_LOST") {
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"LINE_LOST\"\n}", team_name, team_id);
+        publishData(message);
+      }
+      else if (receive_buff.startsWith("OBSTACLE_DETECTED:")) {
+        distance = receive_buff.substring(18).toInt();
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"OBSTACLE_DETECTED\",\n\t\"distance\": %d\n}", team_name, team_id, distance);
+        publishData(message);
+      }
+      else if (receive_buff.startsWith("PING:")) {
+        final_time_ping = receive_buff.substring(5).toInt();
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"PING\",\n\t\"time\": %ld\n}", team_name, team_id, final_time_ping);
+        publishData(message);
+      }
+      else if (receive_buff == "INIT_LINE_SEARCH") {
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"INIT_LINE_SEARCH\"\n}", team_name, team_id);
+        publishData(message);
+      }
+      else if (receive_buff == "STOP_LINE_SEARCH") {
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"STOP_LINE_SEARCH\"\n}", team_name, team_id);
+        publishData(message);
+      }
+      else if (receive_buff == "LINE_FOUND") {
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"LINE_FOUND\"\n}", team_name, team_id);
+        publishData(message);
+      }
+      else if (receive_buff.startsWith("END_LAP:")) {
+        lap_time = Serial2.readStringUntil(':');
+        final_time = lap_time.toInt();
+        sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"END_LAP\",\n\t\"time\": %ld\n}", team_name, team_id, final_time);
+        publishData(message);
+      }
+      else if (c != '\r') {
+        receive_buff += c;
+      }
+    }
+  }
+}
