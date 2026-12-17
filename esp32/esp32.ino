@@ -5,7 +5,7 @@
 #define EAP_ANONYMOUS_IDENTITY "20220719anonymous@urjc.es" // leave as it is
 #define EAP_IDENTITY "USER@urjc.es"    // Use your URJC email
 #define EAP_PASSWORD "PASSWORD"            // User your URJC password
-#define EAP_USERNAME "USER@URJC.es"    // Use your URJC email
+#define EAP_USERNAME "USER@urjc.es"    // Use your URJC email
 
 #define RXD2 33
 #define TXD2 4
@@ -18,12 +18,14 @@ uint16_t MQTT_PORT = 21883;
 WiFiClient client;
 Adafruit_MQTT_Client mqtt(&client, MQTT_SERVER, MQTT_PORT, MQTT_USERNAME, MQTT_KEY);
 
+
 //SSID NAME
 const char* ssid = "eduroam"; // eduroam SSID
 
 const char *team_name = "C15-GiPSy";
 const char *team_id = "10";
 const char *topic  = "/SETR/2026/10/";
+Adafruit_MQTT_Publish publisher(&mqtt, topic);
 
 char message[236];
 
@@ -34,14 +36,17 @@ String lap_time = "";
 String time_ping = "";
 
 void connectWifi() {
-  WiFi.begin(ssid, WPA2_AUTH_PEAP, EAP_ANONYMOUS_IDENTITY, EAP_IDENTITY, EAP_USERNAME, EAP_PASSWORD); 
-  Serial.print("Connecting Wifi...");
+  WiFi.disconnect(true);
+  WiFi.begin(ssid, WPA2_AUTH_PEAP, EAP_IDENTITY, EAP_USERNAME, EAP_PASSWORD); 
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(F("."));
   }
+  Serial.print("WiFi is connected!");
   Serial.println(F("IP address set: "));
   Serial.println(WiFi.localIP());
+  connectToMQTT();
+  Serial2.print("READY");
 }
 
 void connectToMQTT()
@@ -54,7 +59,7 @@ void connectToMQTT()
     Serial.println(mqtt.connectErrorString(ret));
     Serial.println("Retrying MQTT connection in 5 seconds...");
     mqtt.disconnect();
-    delay(500);
+    delay(5000);
   }
   Serial2.print("CONNECTED");
   Serial.println("MQTT Connected!");
@@ -62,7 +67,10 @@ void connectToMQTT()
 
 void publishData(const char *data)
 {
-  (mqtt.publish(topic, data));
+  if (!publisher.publish(data)) {
+    Serial.println("Error al publicar");
+  }
+
 }
 void setup() {
   Serial.begin(9600);
@@ -76,10 +84,8 @@ void loop() {
   if (Serial2.available()) {
     char c = Serial2.read();
     receive_buff += c;
-    if (!mqtt.connected()) {
-      connectToMQTT();
-    }
-    if (c == '\n')  {
+    Serial.println(receive_buff);
+    if (c == '}')  {
       if (receive_buff == "START_LAP") {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"START_LAP\"\n}", team_name, team_id);
         publishData(message);
@@ -116,9 +122,10 @@ void loop() {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\":\"END_LAP\",\n\t\"time\": %ld\n}", team_name, team_id, final_time);
         publishData(message);
       }
-      else if (c != '\r') {
-        receive_buff += c;
-      }
+      receive_buff = "";  
+    }
+    else if (c != '\r') {
+      receive_buff += c;
     }
   }
 }
