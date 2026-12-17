@@ -21,7 +21,8 @@ static void ultraSonicTask(void* pvParameters) {
         if(us_distance < 8) {
             has_stopped = true;
             colorRed();
-            Serial.println("ACABO");
+            Serial.println("OBSTACLE_DETECTED");
+            Serial.println("END_LAP");
         }
       } else {
         us_distance = 999;

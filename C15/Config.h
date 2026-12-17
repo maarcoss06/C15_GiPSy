@@ -22,8 +22,8 @@ int r = 0, g = 0, b = 0;
 #define PIN_Motor_PWMA 5
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
-#define KP 0.1
-#define KD 0.15
+#define KP 0.13
+#define KD 0.25
 
 const float V_SOUND_AIR = 0.0343f;
 

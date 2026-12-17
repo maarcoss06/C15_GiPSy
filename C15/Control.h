@@ -54,13 +54,14 @@ static void controlTask(void* pvParameters) {
 
     if(left_val >= BLACK_THRESHOLD || middle_val >= BLACK_THRESHOLD || right_val >= BLACK_THRESHOLD) {
       if(!first_see_line) {
-        Serial.println("EMPIEZA");
+        Serial.println("START_LAP");
         first_see_line = true;
         start_time = millis();
         }
       colorGreen();
       if(lost_line){
-        Serial.println("RECUPERO LINEA");
+        Serial.println("LINE_FOUND");
+        Serial.println("STOP_LINE_SEARCH");
         lost_line = false;
         last_error = 0;
         }
@@ -73,8 +74,9 @@ static void controlTask(void* pvParameters) {
     else {
       colorRed();
       if(!lost_line) {
-        Serial.print("PIERDO LINEA");
+        Serial.print("LINE_LOST");
         lost_line = true;
+        Serial.println("INIT_LINE_SEARCH");
       }
       searchLine();
     }
