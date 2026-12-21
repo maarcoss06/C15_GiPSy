@@ -7,6 +7,7 @@ Hecho por Marcos Moreno Ruiz e Illán García Olivares
 -[El ESP32: Wifi y MQTT](#el-esp32-wifi-y-mqtt)
 -[Uso de FreeRTOS](#uso-de-freertos)
 -[Control de la línea (PD)](#control-de-la-línea-pd)
+-[Problemas encontrados](#problemas-encontrados)
 
 ## Objetivo
 El objetivo de la práctica es que el robot siga la línea negra del circuito en el menor tiempo posible. Mientras el coche hace la vuelta debe mandar mensajes al servidor informando de su estado.
@@ -86,10 +87,16 @@ Hubo una versión del código en la que cuando se estaba a menos de 8cm de la me
 ### Otros errores
 Durante la práctica hubo varios errores ajenos al código, como subir los cambios al robot teniendo el switch en cam. Otro error fue que no reconocía el puerto de algunos ordenadores y era porque había varioa arduinos abiertos.
 
+## Uso de la IA
+Se ha usado la IA para errores puntuales de puertos de arduino y para hacer las tablas en formato markdown.
 
 ## Pruebas 
 Para ver lo que llega al servidor usamos este comando en un ordenador del laboratorio:
 mosquitto_sub -v -h 193.147.79.117 -p 21883 -t /SETR/2026/10/
 
-Vídeo:
+Vídeo: 
+
+https://github.com/user-attachments/assets/9ab1964e-3f66-4cf5-9c8b-1e12d4422843
+
+
 
