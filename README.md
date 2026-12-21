@@ -80,8 +80,11 @@ Al principio el mensaje del tiempo de vuelta salía siempre cero. Leíamos el da
 ### Mensajes pegados
 En un primer momento los mensajes salían pegados y no se leían bien. Esto se debía a que no había una marca al final del mensaje y el ESP32 no sabía donde acababa cada mensaje. Para solucionarlo añadimos } al final de todos los mensajes.
 
+### Suspensión de la task de control
+Hubo una versión del código en la que cuando se estaba a menos de 8cm de la meta los motores se paraban pero no suspendía la task de control y volvia a meter una velocidad nueva a los motores y nunca paraba.
+
 ### Otros errores
-Durante la práctica bo varios errores ajenos al código, como subir los cambios al robot teniendo el switch en cam. Otro error fue que no reconocía el puerto de algunos ordenadores y era porque había varioa arduinos abiertos.
+Durante la práctica hubo varios errores ajenos al código, como subir los cambios al robot teniendo el switch en cam. Otro error fue que no reconocía el puerto de algunos ordenadores y era porque había varioa arduinos abiertos.
 
 
 ## Pruebas 
