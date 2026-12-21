@@ -3,9 +3,9 @@
 #include "Adafruit_MQTT_Client.h"
 
 #define EAP_ANONYMOUS_IDENTITY "20220719anonymous@urjc.es" // leave as it is
-#define EAP_IDENTITY "USER@urjc.es"    // Use your URJC email
-#define EAP_PASSWORD "PASSSWORD"            // User your URJC password
-#define EAP_USERNAME "USER@urjc.es"    // Use your URJC email
+#define EAP_IDENTITY "i.garciaol.2024@alumnos.urjc.es"    // Use your URJC email
+#define EAP_PASSWORD "Pelucho3009##"            // User your URJC password
+#define EAP_USERNAME "i.garciaol.2024@alumnos.urjc.es"    // Use your URJC email
 
 #define RXD2 33
 #define TXD2 4
@@ -86,16 +86,16 @@ void loop() {
     receive_buff += c;
     Serial.println(receive_buff);
     if (c == '}')  {
-      if (receive_buff == "START_LAP") {
+      if (receive_buff.startsWith("START_LAP")) {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\": \"START_LAP\"\n}", team_name, team_id);
         publishData(message);
       }
-      else if (receive_buff == "LINE_LOST") {
+      else if (receive_buff.startsWith("LINE_LOST")) {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\":\"%s\",\n\t\"action\": \"LINE_LOST\"\n}", team_name, team_id);
         publishData(message);
       }
       else if (receive_buff.startsWith("OBSTACLE_DETECTED:")) {
-        distance = receive_buff.substring(18).toInt();
+        distance = receive_buff.substring(18).toFloat();
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\": \"%s\",\n\t\"action\": \"OBSTACLE_DETECTED\",\n\t\"distance\": %d\n}", team_name, team_id, distance);
         publishData(message);
       }
@@ -104,15 +104,15 @@ void loop() {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\": \"%s\",\n\t\"action\": \"PING\",\n\t\"time\": %ld\n}", team_name, team_id, final_time_ping);
         publishData(message);
       }
-      else if (receive_buff == "INIT_LINE_SEARCH") {
+      else if (receive_buff.startsWith("INIT_LINE_SEARCH")) {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\": \"%s\",\n\t\"action\": \"INIT_LINE_SEARCH\"\n}", team_name, team_id);
         publishData(message);
       }
-      else if (receive_buff == "STOP_LINE_SEARCH") {
+      else if (receive_buff.startsWith("STOP_LINE_SEARCH")) {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\": \"%s\",\n\t\"action\": \"STOP_LINE_SEARCH\"\n}", team_name, team_id);
         publishData(message);
       }
-      else if (receive_buff == "LINE_FOUND") {
+      else if (receive_buff.startsWith("LINE_FOUND")) {
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\": \"%s\",\n\t\"action\": \"LINE_FOUND\"\n}", team_name, team_id);
         publishData(message);
       }

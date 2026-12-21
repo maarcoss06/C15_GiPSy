@@ -22,14 +22,14 @@ int r = 0, g = 0, b = 0;
 #define PIN_Motor_PWMA 5
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
-#define KP 0.13
-#define KD 0.25
+#define KP 0.16
+#define KD 0.415
 
 const float V_SOUND_AIR = 0.0343f;
 
 const int BLACK_THRESHOLD = 700;
-const int MAX_SPEED = 240;
-const int BASE_SPEED = 140;
+const int MAX_SPEED = 255;
+const int BASE_SPEED = 180;
 const int SEARCH_SPEED = 80;
 const int SEARCH_LEN_START = 5;
 const int SEARCH_LEN_STEP = 4;
@@ -41,7 +41,7 @@ int search_len = SEARCH_LEN_START;
 
 volatile long start_time = 0;
 
-volatile long us_distance;
+volatile float us_distance;
 
 float obstacle_dist = 0;
 

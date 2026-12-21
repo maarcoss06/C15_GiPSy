@@ -8,7 +8,7 @@ static void pingTask(void* pvParameters) {
     Serial.print("PING:");
     Serial.print(actual_time);
     Serial.print('}');
-    xTaskDelayUntil(&xLastWakeTime, 248);
+    xTaskDelayUntil(&xLastWakeTime, 249);
   }
 }
 

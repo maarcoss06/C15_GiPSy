@@ -6,10 +6,9 @@
 void setup() {
 
   Serial.begin(9600);
-
+  colorBlue();
   String sendBuff;
   while(1) {
-    colorBlue();
     if (Serial.available()) {
 
       char c = Serial.read();
@@ -74,8 +73,6 @@ void setup() {
   //LED RGB
   FastLED.addLeds<NEOPIXEL, PIN_RBG>(leds, 1);
   FastLED.setBrightness(20);
-
-  colorBlue();
 }
 
 void loop() {
