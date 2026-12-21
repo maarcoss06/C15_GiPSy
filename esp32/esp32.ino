@@ -3,9 +3,9 @@
 #include "Adafruit_MQTT_Client.h"
 
 #define EAP_ANONYMOUS_IDENTITY "20220719anonymous@urjc.es" // leave as it is
-#define EAP_IDENTITY "i.garciaol.2024@alumnos.urjc.es"    // Use your URJC email
-#define EAP_PASSWORD "Pelucho3009##"            // User your URJC password
-#define EAP_USERNAME "i.garciaol.2024@alumnos.urjc.es"    // Use your URJC email
+#define EAP_IDENTITY "MAIL"    // Use your URJC email
+#define EAP_PASSWORD "PASSWORD"            // User your URJC password
+#define EAP_USERNAME "MAIL"    // Use your URJC email
 
 #define RXD2 33
 #define TXD2 4
