@@ -6,8 +6,9 @@ static void pingTask(void* pvParameters) {
   while(1) {
     long actual_time = millis() - start_time;
     Serial.print("PING:");
-    Serial.println(actual_time);
-    xTaskDelayUntil(&xLastWakeTime, 26);
+    Serial.print(actual_time);
+    Serial.print('}');
+    xTaskDelayUntil(&xLastWakeTime, 248);
   }
 }
 

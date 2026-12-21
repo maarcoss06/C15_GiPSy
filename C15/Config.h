@@ -39,7 +39,7 @@ int search_dir = 1;
 int search_count = 0;
 int search_len = SEARCH_LEN_START;
 
-volatile long start_time;
+volatile long start_time = 0;
 
 volatile long us_distance;
 
@@ -55,9 +55,7 @@ volatile bool lost_line = false;
 bool first_see_line = false;
 
 TaskHandle_t handle_control = NULL;
-TaskHandle_t handle_us = NULL;
 TaskHandle_t handle_ping = NULL;
-TaskHandle_t handle_idle = NULL;
 
 uint32_t Color(uint8_t r, uint8_t g, uint8_t b)
 {

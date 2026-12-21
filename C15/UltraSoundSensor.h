@@ -18,17 +18,23 @@ static void ultraSonicTask(void* pvParameters) {
 
       if (duration > 0) {
         us_distance = (duration * V_SOUND_AIR) / 2;
-        if(us_distance < 8) {
-            has_stopped = true;
-            colorRed();
-            duration = pulseIn(ECHO_PIN, HIGH, 25000);
-            obstacle_dist = (duration * V_SOUND_AIR) / 2;
-            Serial.print("OBSTACLE_DETECTED:");
-            Serial.println(obstacle_dist);
-            Serial.print("END_LAP:");
-            long end_time = millis() - start_time;
-            Serial.println(end_time);
+        if (us_distance < 8) {
+          analogWrite(PIN_Motor_PWMA, 0);
+          analogWrite(PIN_Motor_PWMB, 0);
+          has_stopped = true;
+          colorRed();
+          long end_time = millis() - start_time;
 
+          Serial.print("OBSTACLE_DETECTED:");
+          Serial.print((float)us_distance);
+          Serial.print('}');
+
+          Serial.print("END_LAP:");
+          Serial.print((long)end_time);
+          Serial.print('}');
+          vTaskSuspend(NULL);
+          vTaskSuspend(handle_control);
+          vTaskSuspend(handle_ping);
         }
       } else {
         us_distance = 999;

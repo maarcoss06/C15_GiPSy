@@ -3,29 +3,26 @@
 #include "Control.h"
 #include "Ping.h"
 
-void waitForESP() {
-  String buf = "";
-  unsigned long last = 0;
-  while (true) {
-    if (millis() - last >= 500) {
-      last = millis();
-      Serial.println("READY");
-    }
-    while (Serial.available()) {
-      char c = Serial.read();
-      if (c == '\n') {
-        if (buf == "CONNECTED") return;
-        buf = "";
-      }
-      else if (c != '\r') buf += c;
-    }
-  }
-}
-
 void setup() {
 
   Serial.begin(9600);
-  waitForESP();
+
+  String sendBuff;
+  while(1) {
+    colorBlue();
+    if (Serial.available()) {
+
+      char c = Serial.read();
+      sendBuff += c;
+      if (sendBuff == "CONNECTEDREADY")  {            
+        // Set Red Green to LED
+        FastLED.showColor(Color(0, 255, 0));
+        sendBuff = "";
+        break;
+      } 
+
+    }
+  }
 
 //TAREA PING
   xTaskCreate(pingTask,
@@ -38,15 +35,15 @@ void setup() {
 //TAREA ULTRASONIDO
   xTaskCreate(ultraSonicTask,
               "ultraSonicTask",
-              192,
+              100,
               NULL,
               2,
-              &handle_us);
+              NULL);
               
 //TAREA CONTROL
   xTaskCreate(controlTask,
               "controlTask",
-              192,
+              100,
               NULL,
               3,
               &handle_control);
@@ -83,11 +80,4 @@ void setup() {
 
 void loop() {
   //Free RTOS
-  if(has_stopped) {
-    vTaskSuspend(handle_control);
-    vTaskSuspend(handle_us);
-    vTaskSuspend(handle_ping);
-    analogWrite(PIN_Motor_PWMA, 0);
-    analogWrite(PIN_Motor_PWMB, 0);
-  }
 }
