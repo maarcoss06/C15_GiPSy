@@ -74,7 +74,7 @@ static void controlTask(void* pvParameters) {
     else {
       colorRed();
       if(!lost_line) {
-        Serial.print("LINE_LOST");
+        Serial.println("LINE_LOST");
         lost_line = true;
         Serial.println("INIT_LINE_SEARCH");
       }

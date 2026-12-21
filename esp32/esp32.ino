@@ -117,8 +117,7 @@ void loop() {
         publishData(message);
       }
       else if (receive_buff.startsWith("END_LAP:")) {
-        lap_time = Serial2.readStringUntil(':');
-        final_time = lap_time.toFloat();
+        final_time = receive_buff.substring(8).toInt();
         sprintf(message, "{\n\t\"team_name\": \"%s\",\n\t\"id\": \"%s\",\n\t\"action\": \"END_LAP\",\n\t\"time\": %ld\n}", team_name, team_id, final_time);
         publishData(message);
       }
